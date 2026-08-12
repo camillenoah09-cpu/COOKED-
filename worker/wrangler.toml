@@ -1,0 +1,14 @@
+# COOKED? — ein Worker serviert Frontend (dist/) + API (/api/*).
+# Re-Deploy nach Änderungen: erst `npx vite build` im Hauptordner, dann hier `npx wrangler deploy`
+# Lokal testen: npx wrangler dev --port 8787
+name = "cooked"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[assets]
+directory = "../dist"
+run_worker_first = ["/api/*"]
+
+[[kv_namespaces]]
+binding = "DUELS"
+id = "b31ae1ca8ebf4eeca3e89f9571f80bb0"
