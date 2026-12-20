@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>52! Sekunden</title>
+<meta name="claude:search" content="Interaktive Simulation des Gedankenexperiments zu 52 Fakultät Sekunden: Ozeane tropfenweise leeren, dann einen Papierstapel bis zur Sonne bauen, und alles mit 52! vergleichen. Man startet, beschleunigt und pausiert die Simulation, ändert die Parameter und sieht den exakten Rechenweg. Dunkle, kosmische Planetariums-Optik mit Sternenhimmel, Globus, logarithmischen Skalen und großen Zahlen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#03050c;--bg2:#070b18;--ink:#e9edf7;--dim:#8d96ad;--line:rgba(200,215,255,.10);--ocean:#46c9ff;--sun:#ffb547;--paper:#f2ede1;--fact:#b4a3ff;--good:#7fe0b0;
+--serif:'Instrument Serif',Georgia,serif;--sans:Manrope,system-ui,-apple-system,sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+main,nav,footer{position:relative;z-index:1}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.05;margin:0}
+h2{font-size:clamp(34px,5vw,52px)}
+h3{font-size:clamp(24px,3vw,30px)}
+p{margin:0 0 1em}
+a{color:var(--ocean)}
+sup{font-size:.62em;line-height:0}
+.x{opacity:.75;margin:0 .06em}
+.mono{font-family:var(--mono);font-feature-settings:"tnum"}
+.dim{color:var(--dim)}
+.tag{display:inline-block;font:500 12px/1 var(--sans);padding:4px 8px;border-radius:99px;border:1px solid var(--line);color:var(--dim);white-space:nowrap;vertical-align:middle}
+.tag.ex{color:var(--good);border-color:rgba(127,224,176,.35)}
+.tag.ap{color:var(--sun);border-color:rgba(255,181,71,.35)}
+.tag.sc{color:var(--fact);border-color:rgba(180,163,255,.35)}
+section{padding:clamp(64px,10vw,120px) 0}
+
+/* Nav */
+nav{position:sticky;top:0;z-index:5;background:rgba(3,5,12,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:18px;align-items:center;height:52px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+nav b{font-family:var(--serif);font-weight:400;font-size:24px;margin-right:auto;padding-right:12px}
+nav a{color:var(--dim);text-decoration:none;font-size:14px;padding:12px 2px;flex:none}
+nav a:hover,nav a:focus-visible{color:var(--ink)}
+
+/* Hero */
+#hero{min-height:calc(100svh - 52px);display:grid;align-items:center;padding:48px 0}
+.hero-n{font-family:var(--serif);font-size:clamp(120px,26vw,300px);line-height:.85;letter-spacing:-.02em;background:linear-gradient(180deg,#fff 30%,#a9b6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-n i{font-style:italic;color:var(--fact);-webkit-text-fill-color:var(--fact)}
+.hero-q{font-size:clamp(20px,2.6vw,26px);max-width:34ch;margin:18px 0 26px;color:#cfd6e8}
+.digits{font:clamp(13px,1.7vw,18px)/1.5 var(--mono);color:var(--fact);max-width:62ch;letter-spacing:.02em}
+.hero-facts{display:flex;flex-wrap:wrap;gap:12px 36px;margin-top:28px}
+.hero-facts div{font-size:14px;color:var(--dim)}
+.hero-facts strong{display:block;font:400 clamp(28px,3.6vw,40px)/1.1 var(--serif);color:var(--ink)}
+.cta{display:inline-flex;align-items:center;gap:10px;margin-top:34px;padding:14px 22px;min-height:48px;border-radius:99px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none}
+.cta:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ocean);outline-offset:2px}
+
+/* Simulation */
+.sh{display:grid;gap:12px;margin-bottom:28px;max-width:760px}
+.sh p{color:#c5cce0;font-size:17px;margin:0}
+.theater{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.theater{grid-template-columns:minmax(0,1fr)}.controls{order:-1}}
+.stage,.panel,.card{background:linear-gradient(180deg,rgba(14,20,40,.78),rgba(6,9,20,.82));border:1px solid var(--line);border-radius:20px}
+.stage{position:relative;padding:16px;overflow:hidden}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.tabs span{font-size:13px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);color:var(--dim);transition:.4s}
+.tabs span.on{color:var(--bg);background:var(--ink);border-color:var(--ink)}
+.tabs span.done{color:var(--good);border-color:rgba(127,224,176,.35)}
+.view1{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:14px;align-items:center}
+.globe{width:100%;max-width:440px;margin:0 auto;display:block}
+.tank{display:grid;gap:8px;justify-items:center;font-size:12px;color:var(--dim);text-align:center}
+.tankbox{position:relative;width:46px;height:230px;border:1px solid rgba(70,201,255,.45);border-radius:10px 10px 14px 14px;overflow:hidden;background:rgba(70,201,255,.04)}
+.tankfill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#5fd3ff,#1c6fae);transition:height .15s linear}
+.tankfill::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:rgba(255,255,255,.55)}
+.logbar{height:8px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden}
+.logbar i{display:block;height:100%;background:var(--ocean);width:0}
+.closeup{margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line);font-size:14px}
+.closeup .row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.feet{height:28px;margin:8px 0;position:relative;overflow:hidden;border-bottom:1px dashed rgba(255,255,255,.15)}
+.feet span{position:absolute;bottom:4px;width:10px;height:16px;border-radius:50% 50% 45% 45%;background:var(--ink);opacity:.7}
+.view2 svg,.cmp svg{display:block;width:100%}
+.banner{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:rgba(3,5,12,.8);backdrop-filter:blur(4px);font:400 clamp(26px,3.4vw,38px)/1.15 var(--serif);opacity:0;pointer-events:none;transition:opacity .5s}
+.banner.show{opacity:1;pointer-events:auto}
+.banner small{display:block;font:15px/1.5 var(--sans);color:var(--dim);margin-top:10px}
+.panel{padding:20px;display:grid;gap:16px}
+.ph{font:400 28px/1.1 var(--serif);margin:0}
+.ptext{color:#c5cce0;font-size:15px;margin:0}
+.stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 16px;margin:0}
+.stats div{border-top:1px solid var(--line);padding-top:8px}
+.stats dt{font-size:12.5px;color:var(--dim)}
+.stats dd{margin:2px 0 0;font:500 17px/1.3 var(--mono);overflow-wrap:anywhere}
+.stats .wide{grid-column:1/-1}
+.stats .big dd{font:400 30px/1.1 var(--serif)}
+.controls{display:grid;gap:12px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{font:600 15px var(--sans);min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);cursor:pointer}
+button:hover{background:rgba(255,255,255,.1)}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:118px}
+.speed label{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--dim);flex-wrap:wrap}
+.speed output{color:var(--ink);font-family:var(--mono);font-size:13px}
+input[type=range]{width:100%;height:44px;accent-color:var(--ocean);margin:0}
+.presets{display:flex;gap:6px;flex-wrap:wrap}
+.presets button{min-height:36px;padding:0 10px;font-size:13px;font-weight:500;border-radius:99px}
+.chk{display:flex;align-items:center;gap:10px;font-size:14px;color:#c5cce0;min-height:44px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--ocean)}
+
+/* Vergleich */
+.card{padding:clamp(16px,3vw,28px)}
+.cmp-note{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-top:22px}
+.kpi{border-top:1px solid var(--line);padding-top:10px}
+.kpi>span{font-size:13px;color:var(--dim)}
+.kpi .sub{display:block;font:14px/1.5 var(--sans);color:var(--dim);margin-top:8px}
+.kpi strong{display:block;font:400 clamp(28px,3.4vw,40px)/1.1 var(--serif);margin-top:4px}
+.lie{margin-top:24px;font-size:clamp(18px,2vw,21px);max-width:62ch;color:#d8deee}
+.lie b{color:var(--sun);font-weight:600}
+
+/* Finale */
+#finale{min-height:100svh;display:grid;align-items:center;background:radial-gradient(120% 80% at 50% 0%,rgba(180,163,255,.10),transparent 60%)}
+.quote{font:400 clamp(32px,5.2vw,60px)/1.08 var(--serif);max-width:20ch;margin:0 0 30px}
+.quote em{color:var(--fact)}
+.zoom{margin:32px 0 10px}
+.zbar{position:relative;height:56px;border-radius:12px;background:linear-gradient(90deg,rgba(180,163,255,.28),rgba(180,163,255,.12));border:1px solid rgba(180,163,255,.4);overflow:hidden}
+.zbar .seg{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--sun),#ffd88f);box-shadow:0 0 24px var(--sun);width:0}
+.zbar .ticks{position:absolute;inset:0;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 1px,transparent 1px 10%);}
+.zmeta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--dim);margin-top:10px}
+.zmeta b{color:var(--ink);font:500 15px var(--mono)}
+.zero{font:clamp(15px,2vw,20px)/1.5 var(--mono);color:var(--sun);word-break:break-all;margin:18px 0}
+.finfacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;margin-top:30px}
+
+/* Rechenweg */
+.params{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.params label{display:grid;gap:6px;font-size:13px;color:var(--dim)}
+.params input{font:16px var(--mono);color:var(--ink);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+.params input.bad{border-color:#ff6b6b}
+.err{color:#ff8a8a;min-height:1.6em;font-size:14px;margin:10px 0 0}
+.steps{display:grid;gap:0;margin-top:8px}
+.step{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) minmax(0,1fr);gap:8px 20px;padding:14px 0;border-top:1px solid var(--line);align-items:baseline}
+.step h4{margin:0;font:600 15px var(--sans)}
+.step .f{font:14px/1.5 var(--mono);color:#c5cce0;overflow-wrap:anywhere}
+.step .v{font:500 18px/1.4 var(--mono);text-align:right}
+.step details{grid-column:1/-1;font-size:13px;color:var(--dim)}
+.step details summary{cursor:pointer;min-height:32px;display:inline-flex;align-items:center}
+.step details div{font:13px/1.6 var(--mono);word-break:break-all;color:#c5cce0}
+.step.total h4{color:var(--fact)}
+@media(max-width:700px){.step{grid-template-columns:minmax(0,1fr)}.step .v{text-align:left}}
+.grp{margin-top:40px}
+.grp>p{color:#c5cce0;max-width:70ch}
+.assume{display:grid;gap:10px;padding:0;list-style:none;margin:16px 0 0}
+.assume li{padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line);font-size:15px}
+.assume li b{color:var(--ink)}
+footer{padding:40px 0 60px;color:var(--dim);font-size:13px;border-top:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<nav aria-label="Abschnitte"><div class="wrap">
+  <b><span class="nf">52</span>!</b>
+  <a href="#sim">Simulation</a><a href="#vergleich">Vergleich</a><a href="#finale">Finale</a><a href="#rechenweg">Rechenweg</a><a href="#annahmen">Annahmen</a>
+</div></nav>
+<main>
+
+<section id="hero"><div class="wrap">
+  <div class="hero-n"><span class="nf">52</span><i>!</i></div>
+  <p class="hero-q">Ein Kartenspiel lässt sich auf <span class="nf">52</span>! Arten mischen. Wie lang wären <span class="nf">52</span>! Sekunden?</p>
+  <div class="digits" id="heroDigits" aria-label="Exakter Wert"></div>
+  <div class="hero-facts">
+    <div><strong id="hfS"></strong>Sekunden</div>
+    <div><strong id="hfY"></strong>Jahre (à 365,25 Tage)</div>
+    <div><strong id="hfU"></strong>× das Alter des Universums (≈ 13,8 Mrd. Jahre)</div>
+  </div>
+  <a class="cta" href="#sim">Gedankenexperiment starten ↓</a>
+</div></section>
+
+<section id="sim"><div class="wrap">
+  <header class="sh">
+    <h2>Laufen, warten, schöpfen</h2>
+    <p>Eine Person steht am Äquator. Ein Schritt von 1 m, dann eine Milliarde Jahre warten. Nach jeder vollen Erdumrundung: ein Tropfen aus dem Ozean. Sind die Ozeane leer, baut sie mit derselben Geduld einen Papierstapel bis zur Sonne.</p>
+  </header>
+  <div class="theater">
+    <div class="stage">
+      <div class="tabs" id="tabs"><span data-p="1">Etappe 1 · Ozeane leeren</span><span data-p="2">Etappe 2 · Papierstapel</span><span data-p="3">Ergebnis</span></div>
+      <div class="view1" id="view1">
+        <svg class="globe" id="globe" viewBox="0 0 400 400" role="img" aria-label="Erde, schematisch von oben auf den Nordpol gesehen, mit Läufer am Äquator">
+          <defs>
+            <radialGradient id="oceanG" cx="50%" cy="50%" r="55%"><stop offset="0" stop-color="#2a8fd0"/><stop offset=".75" stop-color="#0d4a82"/><stop offset="1" stop-color="#062448"/></radialGradient>
+            <radialGradient id="floorG" cx="50%" cy="50%" r="55%"><stop offset="0" stop-color="#6b5a45"/><stop offset="1" stop-color="#2c2218"/></radialGradient>
+            <radialGradient id="atmo" cx="50%" cy="50%" r="50%"><stop offset=".86" stop-color="#46c9ff" stop-opacity="0"/><stop offset=".93" stop-color="#46c9ff" stop-opacity=".28"/><stop offset="1" stop-color="#46c9ff" stop-opacity="0"/></radialGradient>
+            <filter id="glow"><feGaussianBlur stdDeviation="4"/></filter>
+          </defs>
+          <circle cx="200" cy="200" r="196" fill="url(#atmo)"/>
+          <circle cx="200" cy="200" r="160" fill="url(#floorG)"/>
+          <circle id="oceanC" cx="200" cy="200" r="160" fill="url(#oceanG)"/>
+          <g id="grid" stroke="rgba(255,255,255,.13)" fill="none"></g>
+          <circle cx="200" cy="200" r="22" fill="#e8f2ff" opacity=".85"/>
+          <text x="200" y="244" text-anchor="middle" fill="rgba(255,255,255,.55)" font-size="11" font-family="Manrope">Nordpol</text>
+          <circle cx="200" cy="200" r="160" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>
+          <circle id="blurRing" cx="200" cy="200" r="160" fill="none" stroke="#fff" stroke-width="6" opacity="0" filter="url(#glow)"/>
+          <path id="trail" fill="none" stroke="#ffd88f" stroke-width="3" stroke-linecap="round"/>
+          <g id="walker"><circle r="12" fill="#ffd88f" opacity=".25"/><circle r="5" fill="#fff"/></g>
+          <g id="drops"></g>
+          <text x="200" y="392" text-anchor="middle" fill="rgba(255,255,255,.45)" font-size="11" font-family="Manrope">schematisch · Äquator = Außenrand · Start oben</text>
+        </svg>
+        <div class="tank">
+          <span>Ozean<br>(linear)</span>
+          <div class="tankbox"><div class="tankfill" id="tankFill" style="height:100%"></div></div>
+          <span id="tankPct" class="mono">100 %</span>
+        </div>
+      </div>
+      <div class="view2" id="view2" hidden><svg id="paper" role="img" aria-label="Papierstapel auf logarithmischer Skala zwischen Meeresgrund und Sonne"></svg>
+        <p class="dim" style="font-size:13px;margin:10px 0 4px">Linear, also maßstabsgetreu, ist der Stapel bisher so weit gekommen:</p>
+        <div class="logbar" style="background:rgba(255,181,71,.12)"><i id="linBar" style="background:var(--sun)"></i></div>
+      </div>
+      <div class="closeup" id="closeup" hidden>
+        <div class="row"><span id="cuTitle">Nahaufnahme: jeder Schritt 1 m, danach 1 Mrd. Jahre Pause</span><span class="mono" id="cuStep"></span></div>
+        <div class="feet" id="feet"></div>
+        <div class="row dim"><span id="cuWaitL">Wartezeit</span><span class="mono" id="cuWait"></span></div>
+        <div class="logbar" style="margin-top:6px"><i id="waitBar" style="background:var(--sun)"></i></div>
+      </div>
+      <div class="closeup">
+        <div class="row dim"><span id="lgL">Fortschritt der Etappe, logarithmisch (Größenordnungen)</span><span class="mono" id="lgV"></span></div>
+        <div class="logbar" style="margin-top:6px"><i id="lgBar"></i></div>
+      </div>
+      <div class="banner" id="banner"></div>
+    </div>
+
+    <aside class="panel" aria-live="off">
+      <div><p class="ph" id="phName"></p></div>
+      <p class="ptext" id="phText"></p>
+      <dl class="stats">
+        <div class="wide big"><dt id="sLapL">Runde in dieser Etappe</dt><dd id="sLap"></dd></div>
+        <div><dt id="sCountL">Tropfen entnommen</dt><dd id="sCount"></dd></div>
+        <div><dt id="sLeftL">Noch nötig</dt><dd id="sLeft"></dd></div>
+        <div><dt>Vergangene Zeit (Jahre)</dt><dd id="sYears"></dd></div>
+        <div><dt>Vergangene Zeit (Sekunden)</dt><dd id="sSec"></dd></div>
+        <div class="wide"><dt>Davon verbraucht von <span class="nf">52</span>! Sekunden</dt><dd id="sFrac"></dd></div>
+      </dl>
+      <div class="controls">
+        <div class="btns"><button class="pri" id="play">▶ Start</button><button id="reset">Zurücksetzen</button><button id="skip">Etappe beenden ⏭</button></div>
+        <div class="speed">
+          <label for="speed"><span>Geschwindigkeit</span><output id="speedOut"></output></label>
+          <input type="range" id="speed" min="-7.6" max="26" step="0.01" value="-7.6">
+          <div class="dim" style="font-size:13px" id="speedYears"></div>
+        </div>
+        <div class="presets" id="presets"></div>
+        <label class="chk"><input type="checkbox" id="auto" checked> Automatisch beschleunigen (Kino-Modus)</label>
+        <a href="#rechenweg" style="font-size:14px">Parameter ändern ↓</a>
+      </div>
+    </aside>
+  </div>
+</div></section>
+
+<section id="vergleich"><div class="wrap">
+  <header class="sh">
+    <h2>Der Vergleich mit <span class="nf">52</span>!</h2>
+    <p>Jede Teilung der Achse ist ein Faktor 10. Nur so passen eine Sekunde, das Alter des Universums, dein Gedankenexperiment und <span class="nf">52</span>! überhaupt auf einen Bildschirm. Der dünne weiße Strich unter dem goldenen Balken zeigt live, wie weit die Simulation oben gerade ist.</p>
+  </header>
+  <div class="card cmp">
+    <svg id="cmpSvg" role="img" aria-label="Logarithmische Zeitachse von 1 Sekunde bis 52! Sekunden"></svg>
+    <p class="lie" id="lie"></p>
+    <div class="cmp-note" id="cmpKpis"></div>
+  </div>
+</div></section>
+
+<section id="finale"><div class="wrap">
+  <p class="quote" id="quote"></p>
+  <div class="zero" id="zero"></div>
+  <div class="zoom">
+    <div class="zmeta"><span>Die ganze Leiste = <span class="nf">52</span>! Sekunden. Gold = dein komplettes Experiment.</span><span>Vergrößerung <b id="zf">×1</b></span></div>
+    <div class="zbar" id="zbar"><div class="ticks"></div><div class="seg" id="zseg"></div></div>
+    <div class="zmeta"><span id="zl">0</span><span id="zr"></span></div>
+  </div>
+  <button id="zoomBtn" style="margin-top:8px">Hineinzoomen ▶</button>
+  <div class="finfacts" id="finFacts"></div>
+</div></section>
+
+<section id="rechenweg"><div class="wrap">
+  <header class="sh">
+    <h2>Der Rechenweg</h2>
+    <p>Alle Werte werden mit exakter Bruchrechnung auf BigInt-Basis berechnet. Kein Zwischenergebnis läuft durch eine Gleitkommazahl. <span class="tag ex">=</span> heißt exakt, <span class="tag ap">≈</span> heißt nur für die Anzeige gerundet; die volle Ziffernfolge steht jeweils darunter.</p>
+  </header>
+  <div class="card">
+    <h3 style="margin-bottom:14px">Parameter</h3>
+    <div class="params" id="params"></div>
+    <p class="err" id="err" role="alert"></p>
+    <button id="defaults">Standardwerte</button>
+  </div>
+  <div id="mathOut"></div>
+
+  <div class="grp" id="annahmen">
+    <h3>Annahmen und Konventionen</h3>
+    <ul class="assume" id="assume"></ul>
+  </div>
+</div></section>
+</main>
+<footer><div class="wrap">Exakte Rechnung mit BigInt-Brüchen, im Browser. Visualisierungen ohne Maßstab sind als schematisch gekennzeichnet; logarithmische Achsen sind beschriftet.</div></footer>
+
+<script src="core.js"></script>
+<script>
+{
+const C = window.Core, Q = C.Q;
+const $ = (id) => document.getElementById(id);
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------- Format-Helfer ----------
+const qOf = (x) => (typeof x === 'bigint' ? new Q(x) : x);
+// "= 2,664·10^25" wenn exakt darstellbar, sonst "≈ 3,3691·10^49"
+function val(x, sig = 5, withSym = true) {
+  const q = qOf(x);
+  if (q.sign() === 0) return (withSym ? '= ' : '') + '0';
+  for (let s = 1; s <= Math.max(sig, 12); s++) {
+    const { digits, e } = C.sci(q, s);
+    const back = (() => { const k = e - (s - 1); const m = BigInt(digits); return k >= 0 ? new Q(m * 10n ** BigInt(k)) : new Q(m, 10n ** BigInt(-k)); })();
+    if (back.cmp(q.sign() < 0 ? new Q(-q.n, q.d) : q) === 0) {
+      const small = C.sci(q, 1).e;
+      const body = (small >= 0 && small < 7 && q.isInt()) ? C.group(q.n) : C.sciHTML(q, s, { trim: true });
+      return (withSym ? '= ' : '') + body;
+    }
+  }
+  const e = C.sci(q, 1).e;
+  const body = (e >= -3 && e < 6) ? decStr(q, sig) : C.sciHTML(q, sig);
+  return (withSym ? '≈ ' : '') + body;
+}
+function decStr(q, sig) { const n = C.toNum(q); return n.toLocaleString('de-DE', { maximumSignificantDigits: sig }); }
+function plain(x, sig = 4) { return C.sciHTML(qOf(x), sig); }
+// Eingabewert lesbar (exakt, wenn abbrechender Dezimalbruch)
+function inStr(q) {
+  if (q.isInt()) { const s = q.n.toString(); return s.length > 9 ? C.sciHTML(q, s.replace(/0+$/, '').length, { trim: true }) : C.group(q.n); }
+  let d = q.d, k = 0; while (d % 10n === 0n) { d /= 10n; k++; }
+  for (let kk = 0; kk < 40; kk++) { const m = 10n ** BigInt(kk); if (m % q.d === 0n) { const num = q.n * (m / q.d); const s = num.toString().padStart(kk + 1, '0'); return (s.slice(0, s.length - kk) + ',' + s.slice(s.length - kk)).replace(/^(-?)0+(\d)/, '$1$2'); } }
+  return '≈ ' + C.sciHTML(q, 6);
+}
+const sup = (n) => '<sup>' + (n < 0 ? '−' + -n : n) + '</sup>';
+const pct = (q, sig = 3) => val(q.mul(100n), sig, false) + ' %';
+
+// ---------- Parameter ----------
+const PDEF = [
+  ['circumference_m', 'Erdumfang am Äquator (m)'],
+  ['step_m', 'Schrittlänge (m)'],
+  ['wait_years', 'Wartezeit pro Schritt (Jahre)'],
+  ['ocean_L', 'Ozeanvolumen (Liter)'],
+  ['drop_mL', 'Tropfenvolumen (mL)'],
+  ['au_m', 'Entfernung Erde–Sonne (m)'],
+  ['sheet_mm', 'Papierdicke (mm)'],
+  ['n', 'n in n! (Standard 52)'],
+];
+const DISP = { circumference_m: '40075000', step_m: '1', wait_years: '1000000000', ocean_L: '1,332e21', drop_mL: '0,05', au_m: '149597870700', sheet_mm: '0,1', n: '52' };
+$('params').innerHTML = PDEF.map(([k, l]) => `<label for="p_${k}">${l}<input id="p_${k}" inputmode="decimal" autocomplete="off" spellcheck="false" value="${DISP[k]}"></label>`).join('');
+function readParams() { const p = {}; for (const [k] of PDEF) p[k] = $('p_' + k).value; return p; }
+
+let R = null, N = 52;
+function recompute() {
+  let next;
+  try { next = C.compute(readParams()); }
+  catch (e) { $('err').textContent = e.message; for (const [k] of PDEF) { let bad = false; try { if (k === 'n') { const v = +$('p_n').value; bad = !(Number.isInteger(v) && v >= 1 && v <= 400); } else bad = C.parseDec($('p_' + k).value).sign() <= 0; } catch { bad = true; } $('p_' + k).classList.toggle('bad', bad); } return; }
+  $('err').textContent = ''; for (const [k] of PDEF) $('p_' + k).classList.remove('bad');
+  R = next; N = R.input.n;
+  document.querySelectorAll('.nf').forEach((e) => (e.textContent = N));
+  derive(); renderHero(); renderMath(); renderAssume(); renderCmp(); renderFinale(); resetSim();
+}
+
+// abgeleitete Number-Werte für die Grafik
+let G = {};
+const AGE_UNIVERSE_Y = C.parseDec('13.8e9');
+function derive() {
+  G = {
+    L1: R.laps1, L2: R.laps2, lapSec: R.lapSec,
+    logDrops: C.log10(new Q(R.drops)), logLaps2: C.log10(new Q(R.laps2 > 0n ? R.laps2 : 1n)),
+    logFact: C.log10(R.factQ), logT: C.log10(R.totalSec), logT1: C.log10(R.t1Sec), logT2: C.log10(R.t2Sec.sign() ? R.t2Sec : new Q(1n)),
+    logLap: C.log10(R.lapSec), sheet_m: C.toNum(R.input.d) / 1000, au: C.toNum(R.input.D),
+    steps: C.toNum(new Q(R.stepsPerLap)), waitY: C.toNum(R.input.w), fracNum: C.toNum(R.fraction),
+  };
+}
+
+// ---------- Hero ----------
+let heroAnim = 0;
+function renderHero() {
+  const digits = R.fact.toString();
+  const el = $('heroDigits');
+  $('hfS').innerHTML = '≈ ' + C.sciHTML(R.factQ, 5);
+  $('hfY').innerHTML = '≈ ' + C.sciHTML(R.factYears, 4);
+  const u = R.factYears.div(AGE_UNIVERSE_Y);
+  $('hfU').innerHTML = '≈ ' + C.sciHTML(u, 2);
+  el.setAttribute('aria-label', 'Exakter Wert: ' + digits);
+  const grouped = C.group(R.fact).replace(/\u202f/g, ' ');
+  cancelAnimationFrame(heroAnim);
+  if (RM) { el.textContent = grouped + ' s'; return; }
+  const t0 = performance.now(), dur = 1800;
+  const tick = (t) => {
+    const k = Math.min(1, (t - t0) / dur), cut = Math.floor(grouped.length * k);
+    el.textContent = grouped.slice(0, cut) + grouped.slice(cut).replace(/\d/g, () => (Math.random() * 10) | 0) + ' s';
+    if (k < 1) heroAnim = requestAnimationFrame(tick);
+  };
+  heroAnim = requestAnimationFrame(tick);
+}
+
+// ---------- Globus ----------
+(function drawGrid() {
+  let s = '';
+  for (const lat of [30, 60]) s += `<circle cx="200" cy="200" r="${(160 * Math.cos(lat * Math.PI / 180)).toFixed(1)}"/>`;
+  for (let a = 0; a < 360; a += 30) { const r = a * Math.PI / 180; s += `<line x1="${200 + 22 * Math.sin(r)}" y1="${200 - 22 * Math.cos(r)}" x2="${200 + 160 * Math.sin(r)}" y2="${200 - 160 * Math.cos(r)}"/>`; }
+  $('grid').innerHTML = s;
+})();
+function arcPath(f) {
+  if (f <= 0) return '';
+  if (f >= 0.9999) return 'M200,40 A160,160 0 1,1 199.99,40';
+  const a = f * 2 * Math.PI, x = 200 + 160 * Math.sin(a), y = 200 - 160 * Math.cos(a);
+  return `M200,40 A160,160 0 ${f > 0.5 ? 1 : 0},1 ${x.toFixed(2)},${y.toFixed(2)}`;
+}
+// Tropfen-Partikel
+const dropEls = [];
+function spawnDrop() {
+  if (RM || dropEls.length > 6) return;
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  g.setAttribute('d', 'M0,-7 C4,-1 5,2 0,6 C-5,2 -4,-1 0,-7Z'); g.setAttribute('fill', '#7fdcff');
+  $('drops').appendChild(g); dropEls.push({ g, t: 0 });
+}
+function stepDrops(dt) {
+  for (let i = dropEls.length - 1; i >= 0; i--) {
+    const d = dropEls[i]; d.t += dt / 1.1;
+    const x = 200 + 190 * d.t, y = 40 - 30 * Math.sin(d.t * Math.PI) + 160 * d.t * d.t;
+    d.g.setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${1 - 0.4 * d.t})`);
+    d.g.setAttribute('opacity', (1 - d.t).toFixed(2));
+    if (d.t >= 1) { d.g.remove(); dropEls.splice(i, 1); }
+  }
+}
+
+// ---------- Papierstapel (log) ----------
+const REFS_LEN = [
+  ['Mount Everest', 8849, '≈ 8,8 km'],
+  ['Kármán-Linie', 1e5, '100 km'],
+  ['Geostationärer Orbit', 35786e3, '≈ 35 786 km'],
+  ['Mond', 384400e3, '≈ 384 400 km'],
+];
+let paperW = 0;
+function lenLabel(e) {
+  const m = { '-4': '0,1 mm', '-3': '1 mm', '-2': '1 cm', '-1': '10 cm', '0': '1 m', '1': '10 m', '2': '100 m', '3': '1 km', '4': '10 km', '5': '100 km', '6': '1000 km' };
+  return m[e] || ('10' + sup(e - 3) + ' km');
+}
+function drawPaper() {
+  const svg = $('paper'); const W = svg.clientWidth || 600; paperW = W;
+  const H = W < 520 ? 300 : 260, x0 = 34, x1 = W - 34, y = H - 92;
+  const lo = Math.floor(Math.log10(G.sheet_m)), hi = Math.log10(G.au);
+  const X = (lg) => x0 + (x1 - x0) * (lg - lo) / (hi - lo);
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.height = H + 'px';
+  const fs = W < 520 ? 10.5 : 12;
+  let s = `<defs><pattern id="pp" width="3" height="26" patternUnits="userSpaceOnUse"><rect width="3" height="26" fill="#f2ede1"/><rect width="1" height="26" fill="#cfc6b2"/></pattern>
+    <radialGradient id="sunG"><stop offset="0" stop-color="#fff3c4"/><stop offset=".35" stop-color="#ffb547"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient></defs>`;
+  s += `<circle cx="${x1 + 4}" cy="${y}" r="58" fill="url(#sunG)"/><text x="${x1 - 4}" y="${y + 52}" text-anchor="end" fill="#ffd88f" font-size="${fs}" font-family="Manrope">Sonne · 1 AE</text>`;
+  s += `<circle cx="${x0 - 8}" cy="${y}" r="16" fill="#1d5f9c"/><text x="${x0 - 24}" y="${y - 24}" fill="#8d96ad" font-size="${fs}" font-family="Manrope">Meeresgrund</text>`;
+  const step = Math.max(1, Math.ceil(62 / ((x1 - x0) / (hi - lo))));
+  for (let e = lo; e <= Math.floor(hi); e++) {
+    const x = X(e); s += `<line x1="${x}" x2="${x}" y1="${y + 18}" y2="${y + (e % 3 === 0 ? 26 : 22)}" stroke="rgba(255,255,255,.35)"/>`;
+    if ((e - lo) % step === 0 && x < x1 - 75) s += `<text x="${x}" y="${y + 40}" text-anchor="middle" fill="#8d96ad" font-size="${fs - 1}" font-family="JetBrains Mono">${lenLabel(e).replace(/<sup>(.*?)<\/sup>/, (m, a) => `<tspan dy="-4" font-size="${fs - 3}">${a}</tspan><tspan dy="4"></tspan>`)}</text>`;
+  }
+  s += `<line x1="${x0}" x2="${x1}" y1="${y + 18}" y2="${y + 18}" stroke="rgba(255,255,255,.25)"/>`;
+  const rows = [];
+  REFS_LEN.forEach(([n, m, lab]) => {
+    const lg = Math.log10(m); if (lg < lo || lg > hi) return; const x = X(lg), w = n.length * fs * 0.56 + 10;
+    let r = 0; while (rows[r] !== undefined && rows[r] > x - w / 2) r++; rows[r] = x + w / 2; const ty = 20 + r * 32;
+    s += `<line x1="${x}" x2="${x}" y1="${ty + 6}" y2="${y - 16}" stroke="rgba(255,255,255,.18)" stroke-dasharray="2 3"/><text x="${x}" y="${ty}" text-anchor="middle" fill="#c5cce0" font-size="${fs}" font-family="Manrope">${n}</text><text x="${x}" y="${ty + 14}" text-anchor="middle" fill="#8d96ad" font-size="${fs - 1.5}" font-family="Manrope">${lab}</text>`;
+  });
+  s += `<rect x="${x0}" y="${y - 13}" height="26" width="0" fill="url(#pp)" rx="2" id="stack"/><circle id="stackTip" cx="${x0}" cy="${y}" r="5" fill="#fff"/>`;
+  s += `<text x="${x0}" y="${H - 14}" fill="#8d96ad" font-size="${fs - 1}" font-family="Manrope">Logarithmische Achse: jeder Teilstrich = Faktor 10 in der Höhe</text>`;
+  s += `<text id="stackLab" x="${x0}" y="${y - 22}" fill="#fff" font-size="${fs + 1}" font-family="JetBrains Mono"></text>`;
+  svg.innerHTML = s; svg._X = X; svg._x0 = x0;
+}
+
+// ---------- Simulation ----------
+const S = { phase: 1, lapsI: 0n, frac: 0, playing: false, k: -7.6, hold: 0, last: 0, prevLaps: 0n };
+const KMIN = -7.6, KMAX = 26;
+function resetSim() {
+  Object.assign(S, { phase: 1, lapsI: 0n, frac: 0, playing: false, hold: 0, prevLaps: 0n });
+  setK(Math.log10(1 / G.steps)); $('auto').checked = true;
+  $('banner').classList.remove('show'); updatePlay(); showPhase(); drawPaper(); paint();
+}
+function setK(k) { S.k = Math.max(KMIN, Math.min(KMAX, k)); $('speed').value = S.k; speedLabel(); }
+function speedLabel() {
+  const lps = Math.pow(10, S.k), sps = lps * G.steps;
+  let t;
+  if (sps < 1000) t = `${sps.toLocaleString('de-DE', { maximumSignificantDigits: 3 })} Schritte/s`;
+  else if (lps < 1000) t = `${lps.toLocaleString('de-DE', { maximumSignificantDigits: 3 })} Runden/s`;
+  else t = `10${sup(+S.k.toFixed(1))} Runden/s`;
+  $('speedOut').innerHTML = t;
+  const yps = lps * C.toNum(R.lapYears);
+  $('speedYears').innerHTML = `1 Sekunde Echtzeit ≙ ${yps < 1e6 ? yps.toLocaleString('de-DE', { maximumSignificantDigits: 3 }) : C.sciHTML(C.parseDec(yps.toExponential(6)), 3)} simulierten Jahren`;
+}
+const PRESETS = [['1 Schritt/s', () => Math.log10(1 / G.steps)], ['1000 Schritte/s', () => Math.log10(1000 / G.steps)], ['1 Runde/s', () => 0], ['10⁶ Runden/s', () => 6], ['10¹² Runden/s', () => 12], ['10²⁴ Runden/s', () => 24]];
+$('presets').innerHTML = PRESETS.map(([l], i) => `<button data-i="${i}">${l}</button>`).join('');
+$('presets').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $('auto').checked = false; setK(PRESETS[+b.dataset.i][1]()); });
+$('speed').addEventListener('input', () => { $('auto').checked = false; setK(+$('speed').value); });
+function updatePlay() { $('skip').disabled = S.phase === 3; $('skip').style.opacity = S.phase === 3 ? .4 : 1; $('play').textContent = S.phase === 3 ? '↺ Neu starten' : S.playing ? '❚❚ Pause' : (S.lapsI || S.frac ? '▶ Weiter' : '▶ Start'); }
+$('play').addEventListener('click', () => { if (S.phase === 3) { resetSim(); S.playing = true; } else S.playing = !S.playing; updatePlay(); });
+$('reset').addEventListener('click', resetSim);
+$('skip').addEventListener('click', () => { if (S.phase === 1) { S.lapsI = G.L1; S.frac = 0; } else if (S.phase === 2) { S.lapsI = G.L2; S.frac = 0; } advance(); paint(); });
+addEventListener('keydown', (e) => { if (e.code === 'Space' && !/INPUT|BUTTON|TEXTAREA|SELECT|A/.test(document.activeElement.tagName)) { e.preventDefault(); $('play').click(); } });
+
+const PH = {
+  1: ['Etappe 1 · Ozeane leeren', () => `Eine Runde sind ${C.group(R.stepsPerLap)} Schritte, also ${C.group(R.stepsPerLap)} Wartezeiten zu je ${inStr(R.input.w)} Jahren, macht ${val(R.lapYears, 5, false)} Jahre pro Runde. Pro Runde ein Tropfen; die Ozeane fassen ${val(R.drops, 4, false)} Tropfen. Der Wassertank links ist linear und bewegt sich deshalb fast bis zum Schluss nicht.`],
+  2: ['Etappe 2 · Papierstapel', () => `Das erste Blatt liegt schon, bevor sie losläuft. Nach jeder Runde kommt ein Blatt dazu, bis ${val(R.sheets, 4, false)} Blätter à ${inStr(R.input.d)} mm die ${inStr(R.input.D)} m zur Sonne überbrücken. Das sind ${val(R.laps2, 6, false)} Runden – zehn Milliarden Mal weniger als in Etappe 1.`],
+  3: ['Geschafft – und doch nicht', () => `Beide Etappen zusammen: ${val(R.totalSec, 4)} Sekunden. Das klingt nach dem Ende der Zeit, ist aber nur ${val(R.fraction, 3, false)} von ${N}!.`],
+};
+function showPhase() {
+  $('phName').textContent = PH[S.phase][0]; $('phText').innerHTML = PH[S.phase][1]();
+  $('view1').hidden = S.phase === 2; $('view2').hidden = S.phase !== 2; $('closeup').hidden = S.phase !== 1;
+  if (S.phase === 2) drawPaper();
+  document.querySelectorAll('#tabs span').forEach((t) => { const p = +t.dataset.p; t.className = p === S.phase ? 'on' : p < S.phase ? 'done' : ''; });
+  $('sLapL').textContent = S.phase === 3 ? 'Runden insgesamt' : 'Runde in dieser Etappe';
+  $('sCountL').textContent = S.phase === 2 ? 'Blätter im Stapel' : 'Tropfen entnommen';
+  $('sLeftL').textContent = S.phase === 2 ? 'Stapelhöhe' : 'Ozean entnommen';
+}
+function banner(html, sub) { $('banner').innerHTML = '<div>' + html + (sub ? `<small>${sub}</small>` : '') + '</div>'; $('banner').classList.add('show'); }
+function advance() {
+  if (S.phase === 1 && S.lapsI >= G.L1) {
+    S.lapsI = 0n; S.frac = 0; S.phase = 2; S.prevLaps = 0n; S.hold = 2.4;
+    banner('Die Ozeane sind leer.', `Nach ${val(R.t1Years, 4)} Jahren. Jetzt: ein Blatt Papier auf den Meeresgrund.`);
+    if ($('auto').checked) setK(0);
+    showPhase();
+  } else if (S.phase === 2 && S.lapsI >= G.L2) {
+    S.lapsI = G.L2; S.frac = 0; S.phase = 3; S.playing = false;
+    banner('Der Stapel berührt die Sonne.', `<a href="#finale" style="color:var(--sun)">Zum Finale ↓</a>`);
+    showPhase(); updatePlay(); startZoom();
+  }
+}
+function elapsedSec() {
+  const laps = S.phase === 1 ? S.lapsI : S.phase === 2 ? G.L1 + S.lapsI : G.L1 + G.L2;
+  let t = R.lapSec.mul(laps);
+  if (S.phase < 3 && S.frac > 0) t = t.add(R.lapSec.mul(new Q(BigInt(Math.floor(S.frac * 1e9)), 1000000000n)));
+  return t;
+}
+function frame(now) {
+  const dt = Math.min(0.1, (now - (S.last || now)) / 1000); S.last = now;
+  if (S.hold > 0) { S.hold -= dt; if (S.hold <= 0) $('banner').classList.remove('show'); }
+  else if (S.playing && S.phase < 3) {
+    if ($('auto').checked) setK(S.k + dt * (S.k < 0 ? 0.62 : 0.75));
+    const delta = Math.pow(10, S.k) * dt + S.frac;
+    const whole = Math.floor(delta);
+    S.frac = delta - whole; if (whole > 1e15) S.frac = (now % 997) / 997;
+    if (whole > 0) S.lapsI += BigInt(whole);
+    advance();
+  }
+  stepDrops(dt);
+  paint();
+  requestAnimationFrame(frame);
+}
+let lastPaint = '';
+function paint() {
+  if (!R) return;
+  const lps = Math.pow(10, S.k), fast = lps > 2.5 && S.playing;
+  const lapsNum = Number(S.lapsI);
+  // Statistik
+  const lapShown = S.phase === 3 ? G.L1 + G.L2 : S.lapsI;
+  $('sLap').innerHTML = lapShown < 10n ** 9n ? C.group(lapShown) : '≈ ' + C.sciHTML(new Q(lapShown), 4);
+  if (S.phase === 1 || S.phase === 3) {
+    const taken = S.phase === 3 ? R.drops : S.lapsI;
+    $('sCount').innerHTML = taken < 10n ** 9n ? C.group(taken) : '≈ ' + C.sciHTML(new Q(taken), 4);
+    const fr = new Q(taken, R.drops);
+    $('sLeft').innerHTML = taken === 0n ? '0 %' : (fr.cmp(1n) === 0 ? '100 %' : (fr.cmp(new Q(1n, 1000n)) < 0 ? C.sciHTML(fr.mul(100n), 2) + ' %' : (C.toNum(fr) * 100).toLocaleString('de-DE', { maximumFractionDigits: 2 }) + ' %'));
+  } else {
+    const sheets = S.lapsI + 1n;
+    $('sCount').innerHTML = sheets < 10n ** 9n ? C.group(sheets) : '≈ ' + C.sciHTML(new Q(sheets), 4);
+    const h = (Number(sheets) * G.sheet_m);
+    $('sLeft').textContent = h < 1 ? (h * 1000).toLocaleString('de-DE', { maximumSignificantDigits: 3 }) + ' mm' : h < 1000 ? h.toLocaleString('de-DE', { maximumSignificantDigits: 4 }) + ' m' : (h / 1000).toLocaleString('de-DE', { maximumSignificantDigits: 4 }) + ' km';
+  }
+  const el = elapsedSec();
+  $('sYears').innerHTML = el.sign() ? '≈ ' + C.sciHTML(el.div(C.SEC_PER_YEAR), 4) : '0';
+  $('sSec').innerHTML = el.sign() ? '≈ ' + C.sciHTML(el, 4) : '0';
+  $('sFrac').innerHTML = el.sign() ? '≈ ' + C.sciHTML(el.div(R.factQ).mul(100n), 3) + ' %' : '0 %';
+  cmpLive(el);
+
+  // Nahaufnahme
+  const stepF = S.frac * G.steps;
+  const showClose = S.phase === 1 && lps * G.steps < 60 && S.lapsI < 1000n;
+  if (showClose) {
+    const st = Math.floor(stepF), w = stepF - st;
+    $('cuStep').textContent = `Schritt ${C.group(BigInt(st + 1))} / ${C.group(R.stepsPerLap)}`;
+    $('cuWait').textContent = `${(w * G.waitY).toLocaleString('de-DE', { maximumFractionDigits: 0 })} von ${G.waitY.toLocaleString('de-DE')} Jahren`;
+    $('waitBar').style.width = (w * 100).toFixed(2) + '%';
+    const off = (st % 6);
+    let f = ''; for (let i = 0; i < 7; i++) { const x = (i * 15 + 4); f += `<span style="left:${x}%;opacity:${i <= off ? .75 : .12};transform:translateY(${i % 2 ? -5 : 0}px)"></span>`; }
+    if (f !== lastPaint) { $('feet').innerHTML = f; lastPaint = f; }
+    $('closeup').style.opacity = 1;
+  } else {
+    $('cuStep').textContent = S.phase === 1 ? 'zu schnell für die Nahaufnahme' : '';
+    $('cuWait').textContent = ''; $('waitBar').style.width = '0';
+    $('closeup').style.opacity = .45;
+  }
+  // log-Fortschritt
+  const total = S.phase === 2 ? G.L2 : G.L1, ltot = S.phase === 2 ? G.logLaps2 : G.logDrops;
+  const done = S.phase === 3 ? total : S.lapsI;
+  const lg = done > 0n ? C.log10(new Q(done)) : 0;
+  $('lgBar').style.width = (S.phase === 3 ? 100 : Math.min(100, ltot > 0 ? lg / ltot * 100 : 100)).toFixed(2) + '%';
+  $('lgBar').style.background = S.phase === 2 ? 'var(--sun)' : 'var(--ocean)';
+  $('lgV').innerHTML = `10${sup(lg.toFixed(1).replace('.', ','))} von 10${sup(ltot.toFixed(1).replace('.', ','))} Runden`;
+
+  if (S.phase !== 2) {
+    const f = S.phase === 3 ? 0 : S.frac, a = f * 2 * Math.PI;
+    $('walker').setAttribute('transform', `translate(${(200 + 160 * Math.sin(a)).toFixed(2)},${(200 - 160 * Math.cos(a)).toFixed(2)})`);
+    $('trail').setAttribute('d', fast ? '' : arcPath(f));
+    $('blurRing').setAttribute('opacity', fast ? Math.min(.8, (S.k - .4) / 3).toFixed(2) : 0);
+    const rem = S.phase === 3 ? 0 : 1 - C.toNum(new Q(S.lapsI, R.drops));
+    $('oceanC').setAttribute('opacity', rem.toFixed(4));
+    $('tankFill').style.height = (rem * 100).toFixed(3) + '%';
+    $('tankPct').textContent = rem >= 0.9999 && S.lapsI < R.drops ? '≈ 100 %' : (rem * 100).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' %';
+    if (S.phase === 1 && S.lapsI > S.prevLaps && lps < 4) spawnDrop();
+    S.prevLaps = S.lapsI;
+  } else {
+    const svg = $('paper'); if (!svg._X) drawPaper();
+    const sheets = Number(S.lapsI + 1n) + S.frac, h = sheets * G.sheet_m;
+    const x = svg._X(Math.log10(h)), x0 = svg._x0;
+    const st = $('stack'); st.setAttribute('width', Math.max(2, x - x0).toFixed(1));
+    $('stackTip').setAttribute('cx', x.toFixed(1));
+    const lab = $('stackLab'); lab.setAttribute('x', Math.min(x, paperW - 150).toFixed(1));
+    lab.textContent = 'Höhe: ' + $('sLeft').textContent;
+    $('linBar').style.width = Math.min(100, h / G.au * 100) + '%';
+  }
+}
+
+// ---------- Vergleich (log-Zeitachse) ----------
+let cmpX = null;
+function renderCmp() {
+  const svg = $('cmpSvg'); const W = svg.clientWidth || 800, narrow = W < 560;
+  const H = narrow ? 330 : 300, x0 = 16, x1 = W - 16, hi = Math.ceil(G.logFact + 1);
+  const X = (lg) => x0 + (x1 - x0) * Math.max(0, lg) / hi; cmpX = X;
+  const fs = narrow ? 10.5 : 12;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.height = H + 'px';
+  const yA = H - 46;
+  let s = `<line x1="${x0}" x2="${x1}" y1="${yA}" y2="${yA}" stroke="rgba(255,255,255,.3)"/>`;
+  const tickStep = narrow ? 20 : 10;
+  for (let e = 0; e <= hi; e++) { const x = X(e); s += `<line x1="${x}" x2="${x}" y1="${yA}" y2="${yA + (e % 10 ? 4 : 9)}" stroke="rgba(255,255,255,.3)"/>`; if (e % tickStep === 0) s += `<text x="${x}" y="${yA + 24}" text-anchor="${e ? 'middle' : 'start'}" fill="#8d96ad" font-size="${fs}" font-family="JetBrains Mono">10<tspan dy="-5" font-size="${fs - 2}">${e}</tspan><tspan dy="5"> s</tspan></text>`; }
+  // Balken
+  const bh = narrow ? 18 : 22, yb1 = yA - 2 * bh - 26, yb2 = yA - bh - 12;
+  s += `<rect x="${x0}" y="${yb1}" width="${X(G.logFact) - x0}" height="${bh}" rx="4" fill="rgba(180,163,255,.55)"/>`;
+  s += `<text x="${X(G.logFact) - 6}" y="${yb1 + bh / 2 + 4}" text-anchor="end" fill="#fff" font-size="${fs}" font-family="Manrope" font-weight="600">${N}! s</text>`;
+  s += `<rect x="${x0}" y="${yb2}" width="${Math.max(2, X(G.logT) - x0)}" height="${bh}" rx="4" fill="rgba(255,181,71,.85)"/>`;
+  { const xe = X(G.logT), lw = 19 * fs * 0.58, inside = xe + 6 + lw > W - 4; s += `<text x="${inside ? xe - 6 : xe + 6}" y="${yb2 + bh / 2 + 4}" text-anchor="${inside ? 'end' : 'start'}" fill="${inside ? '#2a1a00' : '#ffd88f'}" font-size="${fs}" font-family="Manrope" font-weight="600">Gedankenexperiment</text>`; }
+  s += `<rect id="cmpLive" x="${x0}" y="${yb2 + bh + 3}" width="0" height="3" rx="1.5" fill="#fff" opacity=".9"/>`;
+  // Marker
+  const yrs = C.toNum(C.SEC_PER_YEAR);
+  const M = [
+    [0, '1 Sekunde', ''], [Math.log10(yrs), '1 Jahr', ''], [Math.log10(80 * yrs), 'Menschenleben', '≈ 80 Jahre'],
+    [Math.log10(13.8e9 * yrs), 'Alter des Universums', '≈ 13,8 Mrd. Jahre'], [G.logLap, 'eine Erdumrundung', ''],
+    [G.logT2, 'Etappe 2 allein', ''], [G.logT, 'Etappe 1 + 2', ''], [G.logFact, N + '!', ''],
+  ].filter((m) => m[0] >= 0 && isFinite(m[0])).sort((a, b) => a[0] - b[0]);
+  const rows = []; const rowY = (r) => 18 + r * (narrow ? 30 : 28);
+  const est = (t) => t.length * fs * 0.56 + 8;
+  for (const [lg, name, sub] of M) {
+    const x = X(lg), w = Math.max(est(name), est(sub));
+    const anchor = x > W - w / 2 - 6 ? 'end' : x < w / 2 + x0 ? 'start' : 'middle';
+    const L = anchor === 'end' ? x - w : anchor === 'start' ? x : x - w / 2, Rr = L + w;
+    let r = 0; while (rows[r] !== undefined && rows[r] > L) r++; rows[r] = Rr;
+    const y = rowY(r);
+    s += `<line x1="${x}" x2="${x}" y1="${y + (sub ? 18 : 6)}" y2="${yA}" stroke="rgba(255,255,255,.16)" stroke-dasharray="2 3"/><circle cx="${x}" cy="${yA}" r="3" fill="#fff"/>`;
+    s += `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="#dfe4f2" font-size="${fs}" font-family="Manrope">${esc(name)}</text>`;
+    if (sub) s += `<text x="${x}" y="${y + 13}" text-anchor="${anchor}" fill="#8d96ad" font-size="${fs - 1.5}" font-family="Manrope">${esc(sub)}</text>`;
+  }
+  svg.innerHTML = s;
+  const logShare = (G.logT / G.logFact * 100);
+  $('lie').innerHTML = R.fraction.cmp(1n) < 0
+    ? `Auf dieser Achse sieht es aus, als hättest du <b>${logShare.toLocaleString('de-DE', { maximumFractionDigits: 0 })} %</b> des Weges geschafft – ${G.logT.toLocaleString('de-DE', { maximumFractionDigits: 1 })} von ${G.logFact.toLocaleString('de-DE', { maximumFractionDigits: 1 })} Zehnerpotenzen. In Wirklichkeit sind es <b>${C.sciHTML(R.fraction.mul(100n), 3)} %</b>. Eine log-Skala zeigt, wie viele Nullen etwas hat, nicht wie groß es ist: Jeder Schritt nach rechts ist zehnmal so lang wie alle vorherigen zusammen.`
+    : `Mit diesen Parametern ist das Gedankenexperiment <b>länger</b> als ${N}! Sekunden – es übertrifft ${N}! um den Faktor ${val(R.fraction, 3, false)}.`;
+  const kp = [
+    ['Gedankenexperiment', val(R.totalSec, 4) + ' s'],
+    [`${N}! Sekunden`, val(R.factQ, 5) + ' s'],
+    ['Verbrauchter Anteil', val(R.fraction, 4) ],
+    ['Noch verbleibend', R.remainSec.sign() >= 0 ? val(R.remainSec, 5) + ' s' : '— (überschritten)'],
+  ];
+  $('cmpKpis').innerHTML = kp.map(([a, b]) => `<div class="kpi"><span>${a}</span><strong>${b}</strong></div>`).join('');
+}
+function cmpLive(el) {
+  const r = $('cmpLive'); if (!r || !cmpX) return;
+  const lg = el.sign() ? C.log10(el) : 0; r.setAttribute('width', Math.max(0, cmpX(lg) - cmpX(0)).toFixed(1));
+}
+
+// ---------- Finale ----------
+const LENS = [
+  ['ein Proton', 1.7e-15], ['ein Atom', 1e-10], ['ein kleines Virus', 1e-7], ['ein Haar (Dicke)', 7e-5], ['ein Sandkorn', 5e-4],
+  ['ein Mensch', 1.7], ['der Mount Everest', 8849], ['die Erde (Durchmesser)', 1.2742e7], ['die Entfernung Erde–Mond', 3.844e8],
+  ['die Entfernung Erde–Sonne', 1.496e11], ['ein Lichtjahr', 9.4607e15], ['die Milchstraße (Durchmesser)', 9.5e20],
+];
+function nearest(m) { let b = LENS[0]; for (const l of LENS) if (Math.abs(Math.log10(l[1] / m)) < Math.abs(Math.log10(b[1] / m))) b = l; return b; }
+function lenFmt(m) { if (m < 1e-6) return C.sciHTML(C.parseDec(m.toExponential(5)), 2) + ' m'; if (m < 1) return (m * 1000).toLocaleString('de-DE', { maximumSignificantDigits: 2 }) + ' mm'; if (m < 1e4) return m.toLocaleString('de-DE', { maximumSignificantDigits: 3 }) + ' m'; if (m < 1e12) return (m / 1000).toLocaleString('de-DE', { maximumSignificantDigits: 3 }) + ' km'; return C.sciHTML(C.parseDec(m.toExponential(5)), 2) + ' m'; }
+function renderFinale() {
+  const under = R.fraction.cmp(1n) < 0;
+  $('quote').innerHTML = under
+    ? `Du hast die Ozeane der Erde geleert und einen Papierstapel bis zur Sonne gebaut. Und trotzdem hast du nur einen <em>verschwindend kleinen Bruchteil</em> von ${N}! Sekunden verbraucht.`
+    : `Mit diesen Parametern reicht das Gedankenexperiment über ${N}! Sekunden hinaus – <em>${N}! ist hier die kleinere Zahl.</em>`;
+  // Dezimaldarstellung des Anteils mit allen führenden Nullen
+  if (under) {
+    const { digits, e } = C.sci(R.fraction, 6);
+    $('zero').textContent = 'Anteil = 0,' + '0'.repeat(-e - 1) + digits + '…';
+  } else $('zero').textContent = '';
+  const UNI = 8.8e26, expLen = G.fracNum * UNI, nn = nearest(expLen);
+  const AU = 149597870700, au = G.fracNum * AU, na = nearest(au);
+  const perSec = R.reps.div(C.SEC_PER_YEAR), xUni = perSec.div(AGE_UNIVERSE_Y);
+  const f = under ? [
+    ['Gesamtdauer des Experiments', val(R.totalSec, 4) + ' s<span class="sub">' + val(R.totalYears, 4) + ' Jahre</span>'],
+    [`Vollständige Durchläufe, die in ${N}! passen`, val(R.repsFull, 4) + `<span class="sub">exakt ${C.group(R.repsFull)}; ${N}! erreicht erst Durchlauf Nr. ${C.group(R.repsNeeded)}</span>`],
+    [`Wäre ${N}! der Durchmesser des beobachtbaren Universums (≈ 8,8·10<sup>26</sup> m)`, `≈ ${lenFmt(expLen)}<span class="sub">wäre dein Experiment – etwa ${nn[0]}</span>`],
+    [`Wäre ${N}! die Strecke Erde–Sonne`, `≈ ${lenFmt(au)}<span class="sub">wäre dein Experiment – Größenordnung: ${na[0]}</span>`],
+    ['Jede Sekunde ein kompletter Durchlauf', `≈ ${C.sciHTML(perSec, 3)} Jahre<span class="sub">bis ${N}! erreicht ist – ≈ ${C.sciHTML(xUni, 2, { trim: false })} × das Alter des Universums</span>`],
+  ] : [['Gesamtdauer des Experiments', val(R.totalSec, 4) + ' s'], [`${N}! Sekunden`, val(R.factQ, 4) + ' s']];
+  $('finFacts').innerHTML = f.map(([a, b]) => `<div class="kpi"><span>${a}</span><strong>${b}</strong></div>`).join('');
+  setZoom(0);
+}
+let zoomAnim = 0;
+function zoomMax() { return Math.max(0, Math.log10(0.45 / G.fracNum)); }
+function setZoom(e) {
+  const w = Math.min(1, G.fracNum * Math.pow(10, e));
+  $('zseg').style.width = (w * 100) + '%';
+  $('zf').innerHTML = e < 0.05 ? '×1' : '×10' + sup(e.toFixed(1).replace('.', ','));
+  $('zl').textContent = '0 s';
+  $('zr').innerHTML = 'Ausschnitt: ' + (e < 0.05 ? N + '! s' : '10' + sup('−' + e.toFixed(1).replace('.', ',')) + ' × ' + N + '! s');
+  const pxNow = w * ($('zbar').clientWidth || 800);
+  $('zoomBtn').textContent = e === 0 ? `Hineinzoomen ▶  (Breite jetzt: ${C.sciStr(C.parseDec((G.fracNum * ($('zbar').clientWidth || 800)).toExponential(4)), 2)} Pixel)` : pxNow < 1 ? 'Zoomt …' : 'Nochmal ↺';
+}
+function startZoom() {
+  if (!(R.fraction.cmp(1n) < 0)) return;
+  cancelAnimationFrame(zoomAnim);
+  const E = zoomMax(); if (RM) { setZoom(E); $('zoomBtn').textContent = 'Nochmal ↺'; return; }
+  const t0 = performance.now(), dur = 9000;
+  const tick = (t) => { const k = Math.min(1, (t - t0) / dur), ez = 1 - Math.pow(1 - k, 2.2); setZoom(E * ez); if (k < 1) zoomAnim = requestAnimationFrame(tick); else $('zoomBtn').textContent = 'Nochmal ↺'; };
+  zoomAnim = requestAnimationFrame(tick);
+}
+$('zoomBtn').addEventListener('click', () => { setZoom(0); startZoom(); });
+let finSeen = false;
+new IntersectionObserver((en) => { if (en[0].isIntersecting && !finSeen) { finSeen = true; startZoom(); } }, { threshold: .45 }).observe($('zbar'));
+
+// ---------- Rechenweg ----------
+function stepHTML(o) {
+  const q = qOf(o.v), full = q.isInt() ? C.group(q.n) : null;
+  const tag = o.tag ? `<span class="tag ${o.tc || ''}">${o.tag}</span>` : '';
+  const det = full && full.replace(/\D/g, '').length > 7 ? `<details><summary>Alle ${q.n.toString().replace('-', '').length} Ziffern</summary><div>${full}</div></details>` : (!q.isInt() && o.dec ? `<details><summary>Mehr Stellen</summary><div>${C.sciStr(q, 30)}</div></details>` : '');
+  return `<div class="step ${o.cls || ''}"><h4>${o.h} ${tag}</h4><div class="f">${o.f}</div><div class="v">${val(q, o.sig || 5)}${o.u ? ' ' + o.u : ''}</div>${det}</div>`;
+}
+function renderMath() {
+  const I = R.input, Y = C.SEC_PER_YEAR;
+  const groups = [
+    ['Grundlagen', `Zeit wird überall in Sekunden gerechnet; ein Jahr ist das julianische Jahr mit 365,25 Tagen. So stimmen Jahre und Sekunden in jeder Zeile exakt überein.`, [
+      { h: 'Sekunden pro Jahr', f: '365,25 × 24 × 60 × 60', v: Y, u: 's', tag: 'Definition', tc: 'ex' },
+      { h: `${N}!`, f: `1 × 2 × 3 × … × ${N}`, v: R.factQ, u: 's', tag: 'exakt', tc: 'ex' },
+      { h: `${N}! in Jahren`, f: `${N}! s ÷ ${C.group(31557600n)} s`, v: R.factYears, u: 'Jahre', dec: 1 },
+    ]],
+    ['Etappe 1 · Ozeane leeren', `Eine Runde besteht aus N Schritten. Vor jedem Schritt wartet die Person die volle Wartezeit; eine Runde enthält also genau N Wartezeiten. Der Schritt selbst und das Schöpfen dauern 0 s. Nach jeder vollen Runde wird genau ein Tropfen entnommen; mit dem letzten Tropfen endet die Etappe.`, [
+      { h: 'Schritte pro Runde N', f: `⌈${inStr(I.C)} m ÷ ${inStr(I.s)} m⌉`, v: R.stepsPerLap },
+      { h: 'Dauer einer Runde', f: `N × ${inStr(I.w)} Jahre`, v: R.lapYears, u: 'Jahre' },
+      { h: 'Dauer einer Runde', f: `… × ${C.group(31557600n)} s`, v: R.lapSec, u: 's' },
+      { h: 'Ozeanvolumen in mL', f: `${inStr(I.V)} L × 1000`, v: R.V_mL, u: 'mL' },
+      { h: 'Tropfen', f: `⌈${inStr(R.V_mL)} mL ÷ ${inStr(I.v)} mL⌉`, v: R.drops },
+      { h: 'Erdumrundungen', f: '= Tropfen (1 Tropfen pro Runde)', v: R.laps1 },
+      { h: 'Dauer Etappe 1', f: 'Runden × Rundendauer', v: R.t1Years, u: 'Jahre' },
+      { h: 'Dauer Etappe 1', f: 'Runden × Rundendauer in s', v: R.t1Sec, u: 's' },
+    ]],
+    ['Etappe 2 · Papierstapel bis zur Sonne', `Etappe 2 beginnt im Moment des letzten Tropfens. Das erste Blatt wird sofort, also vor der ersten Runde, auf den Meeresgrund gelegt. Danach kommt nach jeder vollen Runde ein Blatt dazu. Für B Blätter braucht es deshalb B − 1 Runden, nicht B.`, [
+      { h: 'Entfernung in mm', f: `${inStr(I.D)} m × 1000`, v: R.D_mm, u: 'mm' },
+      { h: 'Blätter B', f: `⌈${inStr(R.D_mm)} mm ÷ ${inStr(I.d)} mm⌉`, v: R.sheets },
+      { h: 'Erdumrundungen', f: 'B − 1 (erstes Blatt liegt vorab)', v: new Q(R.laps2) },
+      { h: 'Dauer Etappe 2', f: '(B − 1) × Rundendauer', v: R.t2Years, u: 'Jahre' },
+      { h: 'Dauer Etappe 2', f: '(B − 1) × Rundendauer in s', v: R.t2Sec, u: 's' },
+    ]],
+    [`Auswertung gegen ${N}!`, `Die Wiederholungen sind zweimal angegeben: wie viele komplette Durchläufe in ${N}! Sekunden hineinpassen (abgerundet) und ab welchem Durchlauf ${N}! erreicht oder überschritten wird (aufgerundet).`, [
+      { h: 'Gesamtdauer T', f: 'Etappe 1 + Etappe 2', v: R.totalSec, u: 's', cls: 'total' },
+      { h: 'Gesamtdauer T', f: 'in Jahren', v: R.totalYears, u: 'Jahre', cls: 'total' },
+      { h: `Differenz ${N}! − T`, f: `${N}! s − T`, v: R.remainSec, u: 's', cls: 'total' },
+      { h: `Anteil T ÷ ${N}!`, f: 'als Bruchteil', v: R.fraction, cls: 'total', dec: 1 },
+      { h: `Anteil T ÷ ${N}!`, f: 'in Prozent', v: R.fraction.mul(100n), u: '%', cls: 'total', dec: 1 },
+      { h: 'Vollständige Durchläufe', f: `⌊${N}! ÷ T⌋`, v: R.repsFull, cls: 'total' },
+      { h: `Durchläufe bis ${N}!`, f: `⌈${N}! ÷ T⌉`, v: R.repsNeeded, cls: 'total' },
+    ]],
+  ];
+  $('mathOut').innerHTML = groups.map(([h, p, st]) => `<div class="grp"><h3>${h}</h3><p>${p}</p><div class="steps">${st.map(stepHTML).join('')}</div></div>`).join('');
+}
+function renderAssume() {
+  const A = [
+    ['<b>Jahr = 365,25 Tage</b> (julianisches Jahr, 31 557 600 s).', 'Konvention', 'ex'],
+    [`<b>Erdumfang ${inStr(R.input.C)} m.</b> Vorgabe; der Äquatorumfang nach WGS 84 beträgt ≈ 40 075 017 m.`, 'gerundet', 'ap'],
+    [`<b>Ozeanvolumen ${inStr(R.input.V)} L</b> (= 1,332 Mrd. km³). Vorgabe; eine Schätzung, Literaturwerte liegen bei ≈ 1,33–1,34 Mrd. km³.`, 'Schätzung', 'ap'],
+    [`<b>Tropfen ${inStr(R.input.v)} mL</b> (20 Tropfen pro mL). Übliche Konvention, kein Naturgesetz.`, 'Konvention', 'ap'],
+    [`<b>Erde–Sonne ${inStr(R.input.D)} m</b> = 1 Astronomische Einheit, seit 2012 per IAU-Beschluss exakt definiert. Die echte Entfernung schwankt übers Jahr um ±1,7 %.`, 'exakt definiert', 'ex'],
+    [`<b>Papier ${inStr(R.input.d)} mm.</b> Typisch für Kopierpapier (80 g/m²); Kompression durch das Gewicht des Stapels wird ignoriert.`, 'Idealisierung', 'ap'],
+    ['<b>Schritte dauern 0 s</b>, Schöpfen und Ablegen ebenfalls. Gezählt wird nur Wartezeit.', 'Idealisierung', 'sc'],
+    ['<b>N Wartezeiten pro Runde.</b> Vor jedem der N Schritte wird gewartet, auch vor dem ersten Schritt einer neuen Runde.', 'Festlegung', 'sc'],
+    ['<b>Aufrunden.</b> Geht eine Division nicht auf, zählt der angebrochene Schritt, Tropfen oder das Blatt voll (⌈ ⌉).', 'Festlegung', 'sc'],
+    ['<b>Erstes Blatt vor der ersten Runde.</b> Darum braucht Etappe 2 genau B − 1 Runden.', 'Festlegung', 'sc'],
+    ['<b>Grafiken:</b> Der Globus ist schematisch (Blick auf den Nordpol). Papierstapel und Zeitachse sind logarithmisch, also maßstabsgetreu in Zehnerpotenzen; der lineare Balken darunter ist maßstabsgetreu linear. Die Simulation zählt Runden als exakte Ganzzahlen; die Anzeige rundet.', 'Darstellung', 'sc'],
+    ['<b>Vergleichswerte</b> (Alter des Universums ≈ 13,8 Mrd. Jahre, beobachtbares Universum ≈ 8,8·10<sup>26</sup> m, Mond ≈ 384 400 km usw.) sind gerundete Näherungen und fließen nicht in die Hauptrechnung ein.', 'Näherung', 'ap'],
+  ];
+  $('assume').innerHTML = A.map(([t, g, c]) => `<li><span class="tag ${c}">${g}</span> ${t}</li>`).join('');
+}
+
+// Events
+let pt = 0;
+$('params').addEventListener('input', () => { clearTimeout(pt); pt = setTimeout(recompute, 250); });
+$('defaults').addEventListener('click', () => { for (const [k] of PDEF) $('p_' + k).value = DISP[k]; recompute(); });
+const ro = new ResizeObserver(() => { if (!R) return; renderCmp(); if (S.phase === 2) drawPaper(); setZoom(finSeen ? zoomMax() : 0); });
+ro.observe(document.body);
+
+// ---------- Sternenhimmel ----------
+const sky = $('sky'), ctx = sky.getContext('2d'); let stars = [];
+function sizeSky() {
+  const d = Math.min(2, devicePixelRatio || 1); sky.width = innerWidth * d; sky.height = innerHeight * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+  const n = Math.min(420, Math.floor(innerWidth * innerHeight / 3800));
+  stars = Array.from({ length: n }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: Math.random() ** 3 * 1.5 + .25, a: Math.random() * .7 + .15, p: Math.random() * 6.28, s: Math.random() * .8 + .2, v: Math.random() * .04 }));
+}
+let skyT = 0;
+function drawSky(t) {
+  if (t - skyT > 40 || RM) {
+    skyT = t; ctx.clearRect(0, 0, innerWidth, innerHeight);
+    const g = ctx.createRadialGradient(innerWidth * .8, innerHeight * .1, 0, innerWidth * .8, innerHeight * .1, innerWidth * .9);
+    g.addColorStop(0, 'rgba(90,70,180,.10)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, innerWidth, innerHeight);
+    for (const s of stars) {
+      if (!RM) { s.x -= s.v; if (s.x < 0) s.x = innerWidth; }
+      const a = RM ? s.a : s.a * (0.65 + 0.35 * Math.sin(t / 1000 * s.s + s.p));
+      ctx.globalAlpha = a; ctx.fillStyle = s.r > 1.2 ? '#dfe6ff' : '#fff'; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  if (!RM) requestAnimationFrame(drawSky);
+}
+addEventListener('resize', sizeSky); sizeSky(); requestAnimationFrame(drawSky);
+
+recompute();
+requestAnimationFrame(frame);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
